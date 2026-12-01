@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+import Mountain from '../components/Mountain.astro';
+import Signup from '../components/Signup.astro';
+import { site, sponsor, featured, latest, series, sponsoredSeries, poll, popular } from '../data/home';
+const total = poll.options.reduce((n, o) => n + o.votes, 0);
+---
+<Base title={`${site.name}: a weekly guide to the Western Cape`}>
+  <div class="sponsor"><div class="w"><strong>{sponsor.client}</strong><span>{sponsor.message}</span><a href={sponsor.href}>Find out more</a></div></div>
+
+  <header class="w top">
+    <a class="logo" href="/">{site.name}</a>
+    <nav aria-label="Main"><a href="#latest">Latest</a><a href="#series">Series</a><a href="#">Archive</a><a href="#">Directory</a><a href="#">Sponsors</a></nav>
+    <a class="btn" href="#join">Subscribe</a>
+  </header>
+
+  <main>
+    <section class="w hero">
+      <article>
+        <figure><Mountain /></figure>
+        <p class="issue">Issue {featured.issue}, {featured.date}</p>
+        <h1>{featured.headline}</h1>
+        <p class="dek">{featured.dek}</p>
+        <a class="btn" href={featured.href}>Read this week’s drop</a>
+      </article>
+      <aside class="join" id="join">
+        <h2>Get the {site.day} drop</h2>
+        <p>One short email each week with the best places to eat, walk and stay across the Western Cape.</p>
+        <Signup id="email-hero" />
+        <p class="muted">{site.readers} readers. No spam.</p>
+      </aside>
+    </section>
+
+    <section class="sec" id="latest"><div class="w">
+      <h2>New this week</h2>
+      <div class="grid3">
+        {latest.map((s) => (
+          <article class="story">
+            <a href="#"><div class={`img ${s.tone}`} aria-hidden="true"></div>
+            <p class="tag">{s.tag}</p><h3>{s.title}</h3></a>
+          </article>
+        ))}
+      </div>
+    </div></section>
+
+    <section class="sec" id="series"><div class="w">
+      <h2>Ongoing series</h2>
+      <div class="grid3">
+        {series.map((s) => (
+          <article class="series">
+            <p class="tag">Episode {s.ep}</p><h3>{s.name}</h3>
+            <p>{s.blurb}</p><p class="muted">Next episode {s.next}</p>
+          </article>
+        ))}
+        <article class="series paid">
+          <p class="tag">Presented by {sponsoredSeries.client}</p><h3>{sponsoredSeries.name}</h3>
+          <p>{sponsoredSeries.blurb}</p><a href={sponsoredSeries.href}>Read the series</a>
+        </article>
+      </div>
+    </div></section>
+
+    <aside class="wide" aria-label="Sponsor"><div class="w">
+      <div><h2>Sponsor headline goes here</h2><p>Swappable from the CMS: image, headline and button.</p></div>
+      <a class="btn ghost" href="#">Sponsor button</a>
+    </div></aside>
+
+    <section class="sec"><div class="w">
+      <h2>Community</h2>
+      <div class="grid3">
+        <div class="poll" id="poll">
+          <form>
+            <fieldset><legend>{poll.question}</legend>
+              {poll.options.map((o, i) => <label><input type="radio" name="vote" value={i} required /> {o.label}</label>)}
+            </fieldset>
+            <button class="btn" type="submit">Vote</button>
+          </form>
+          <div class="results" aria-live="polite">
+            <h3>{poll.question}</h3>
+            {poll.options.map((o) => {
+              const pct = Math.round((o.votes / total) * 100);
+              return <div><div>{o.label}, {pct}%</div><div class="bar"><i data-w={pct}></i></div></div>;
+            })}
+          </div>
+        </div>
+        <div><h3>Popular this month</h3>
+          <ol class="pop">{popular.map((p) => <li><a href="#">{p}</a></li>)}</ol></div>
+        <div><h3>Know a spot we missed?</h3>
+          <p style="margin:8px 0 16px">Send us your favourite place and we may feature it in a future drop.</p>
+          <a class="btn ghost" href="#">Submit a place</a></div>
+      </div>
+    </div></section>
+
+    <section class="closing"><div class="w">
+      <h2>Don’t miss next {site.day}</h2>
+      <p>The best of the Cape, in your inbox once a week.</p>
+      <Signup id="email-end" />
+    </div></section>
+  </main>
+
+  <footer><div class="w">
+    <a class="logo" href="/">{site.name}</a>
+    <a href="#">About</a><a href="#">Advertise</a><a href="#">Privacy</a><a href="#">Contact</a>
+    <span class="social"><a href="#">Instagram</a>&nbsp;&nbsp;<a href="#">X</a></span>
+  </div></footer>
+
+  <script>
+    const poll = document.getElementById('poll');
+    poll?.querySelector('form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      poll.classList.add('voted');
+      requestAnimationFrame(() => poll.querySelectorAll<HTMLElement>('.bar i').forEach((b) => (b.style.width = b.dataset.w + '%')));
+    });
+  </script>
+</Base>
